@@ -1,0 +1,2 @@
+# crontab -e，按需改路径与时间
+30 8 * * * cd /opt/hotradar && mkdir -p data && /usr/bin/python3 -m hotradar run --quiet >> data/cron.log 2>&1

@@ -1,0 +1,20 @@
+{
+  "providers": [
+    {
+      "name": "a6",
+      "base_url": "https://a6api666.top/v1",
+      "api_key": "",
+      "model": "gpt-4o-mini"
+    },
+    {
+      "name": "moonshot",
+      "base_url": "https://api.moonshot.cn/v1",
+      "api_key": "",
+      "model": "kimi-k2.7-code"
+    }
+  ],
+  "max_queries": 4,
+  "results_per_query": 5,
+  "parallel_roles": 1,
+  "timeout_seconds": 90
+}

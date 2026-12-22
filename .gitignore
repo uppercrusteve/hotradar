@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+data/
+out/
+research/out/
+config.local.json
+research/config.local.json
+.env
+*.log
+.DS_Store

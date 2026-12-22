@@ -1,0 +1,13 @@
+services:
+  hotradar:
+    build: ..
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      HOTRADAR_API_KEY: ${HOTRADAR_API_KEY:-}
+    volumes:
+      - ../data:/app/data
+      - ../out:/app/out
+    # 若同时跑 API，把 config.json 的 api.host 改成 0.0.0.0 并解开：
+    # ports:
+    #   - "8787:8787"

@@ -1,0 +1,47 @@
+{
+  "timezone": "Asia/Shanghai",
+  "schedule": "08:30",
+  "top_n_per_source": 50,
+  "max_report_topics": 40,
+  "retention_days": 120,
+  "output_dir": "out",
+  "data_dir": "data",
+  "fetch": {
+    "timeout_seconds": 20,
+    "retries": 3,
+    "proxy": ""
+  },
+  "api": {
+    "host": "127.0.0.1",
+    "port": 8787,
+    "free_preview": 10,
+    "rate_limit_per_min": 60
+  },
+  "sources": {
+    "baidu": {
+      "enabled": true,
+      "weight": 1.0
+    },
+    "weibo": {
+      "enabled": true,
+      "weight": 1.2
+    },
+    "douyin": {
+      "enabled": true,
+      "weight": 1.1
+    },
+    "toutiao": {
+      "enabled": true,
+      "weight": 0.9
+    }
+  },
+  "product": {
+    "name": "HotRadar 全网热榜指数",
+    "vendor": "YOUR_NAME",
+    "license": "商业授权（示例：单客户订阅，禁止转售）",
+    "schema_version": "1.0.0"
+  },
+  "api_keys": [
+    "demo-secret-key"
+  ]
+}
