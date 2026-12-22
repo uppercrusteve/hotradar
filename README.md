@@ -1,3 +1,5 @@
+[![CI](https://github.com/uppercrusteve/hotradar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/uppercrusteve/hotradar/actions/workflows/ci.yml)
+
 # HotRadar · 全网热榜指数（可定时 / 可交付 / 可授权）
 
 把「公开热榜」加工成**能按订阅卖的产品**：每日自动采集 4 个平台 → 落历史快照 → 算跨平台共振与热度指数 → 产出日报、数据集、CSV 和带付费墙的 API。
@@ -35,6 +37,8 @@ python -m hotradar serve             # 起只读 API（默认 127.0.0.1:8787）
 ```bash
 python -m unittest discover -s tests
 ```
+
+GitHub Actions 的 CI workflow 在 `ubuntu-24.04` 上对 Python 3.10 / 3.12 分别执行 `compileall` 与上面这组离线单测（5 个测试）；不访问热榜接口，不需要 API key。
 
 ## 定时运行（四选一）
 
