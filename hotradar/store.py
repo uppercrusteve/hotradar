@@ -60,14 +60,18 @@ class Store:
         )
         self.conn.commit()
 
-    def finish_run(self, run_id: str, status: str, finished_at: str, note: str = "") -> None:
+    def finish_run(
+        self, run_id: str, status: str, finished_at: str, note: str = ""
+    ) -> None:
         self.conn.execute(
             "UPDATE runs SET status=?, finished_at=?, note=? WHERE run_id=?",
             (status, finished_at, note[:800], run_id),
         )
         self.conn.commit()
 
-    def save_raw(self, run_id: str, source: str, fetched_at: str, payload: dict) -> None:
+    def save_raw(
+        self, run_id: str, source: str, fetched_at: str, payload: dict
+    ) -> None:
         self.conn.execute(
             "INSERT INTO raw_snapshots(run_id,source,fetched_at,payload) VALUES(?,?,?,?)",
             (run_id, source, fetched_at, json.dumps(payload, ensure_ascii=False)),
@@ -101,7 +105,8 @@ class Store:
         agg: dict[str, dict] = {}
         for r in rows:
             cur = agg.setdefault(
-                r["topic_key"], {"rank": r["rank"], "hot_value": r["hot_value"], "platforms": set()}
+                r["topic_key"],
+                {"rank": r["rank"], "hot_value": r["hot_value"], "platforms": set()},
             )
             cur["platforms"].add(r["source"])
             cur["rank"] = min(cur["rank"], r["rank"])
@@ -109,7 +114,9 @@ class Store:
                 cur["hot_value"] = max(cur["hot_value"] or 0, r["hot_value"])
         return prev, agg
 
-    def topic_history(self, topic_key: str, before_date: str, days: int = 7) -> list[int]:
+    def topic_history(
+        self, topic_key: str, before_date: str, days: int = 7
+    ) -> list[int]:
         rows = self.conn.execute(
             """SELECT date, COUNT(*) AS c FROM items
                WHERE topic_key=? AND date < ?

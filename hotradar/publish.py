@@ -91,16 +91,33 @@ def write_products(
         w = csv.writer(f)
         w.writerow(
             [
-                "topic_id", "rank", "heat_index", "title", "platform_count",
-                "sources", "best_rank", "total_hot", "rank_delta", "hot_delta", "is_new",
+                "topic_id",
+                "rank",
+                "heat_index",
+                "title",
+                "platform_count",
+                "sources",
+                "best_rank",
+                "total_hot",
+                "rank_delta",
+                "hot_delta",
+                "is_new",
             ]
         )
         for i, t in enumerate(topics, 1):
             w.writerow(
                 [
-                    t["topic_id"], i, t["heat_index"], t["title"], t["platform_count"],
-                    "|".join(p["source"] for p in t["platforms"]), t["best_rank"],
-                    t["total_hot"], t["rank_delta"], t["hot_delta"], int(t["is_new"]),
+                    t["topic_id"],
+                    i,
+                    t["heat_index"],
+                    t["title"],
+                    t["platform_count"],
+                    "|".join(p["source"] for p in t["platforms"]),
+                    t["best_rank"],
+                    t["total_hot"],
+                    t["rank_delta"],
+                    t["hot_delta"],
+                    int(t["is_new"]),
                 ]
             )
 
@@ -110,7 +127,14 @@ def write_products(
     _write_json(out / "meta.json", meta)
 
     checks = {}
-    for name in ("preview.json", "dataset.json", "topics.csv", "report.md", "report.html", "meta.json"):
+    for name in (
+        "preview.json",
+        "dataset.json",
+        "topics.csv",
+        "report.md",
+        "report.html",
+        "meta.json",
+    ):
         checks[name] = hashlib.sha256((out / name).read_bytes()).hexdigest()
     (out / "checksums.sha256").write_text(
         "\n".join(f"{v}  {k}" for k, v in checks.items()) + "\n", encoding="utf-8"
@@ -156,12 +180,17 @@ def _markdown(meta: dict, topics: list[dict], summary: dict) -> str:
     fresh = [t for t in topics if t["is_new"]][:10]
     if movers:
         lines += ["", "## 上升最快", ""]
-        lines += [f"- ↑{t['rank_delta']} {t['title']}（热度 {t['heat_index']}）" for t in movers]
+        lines += [
+            f"- ↑{t['rank_delta']} {t['title']}（热度 {t['heat_index']}）"
+            for t in movers
+        ]
     if fresh:
         lines += ["", "## 新上榜", ""]
         lines += [f"- {t['title']}（热度 {t['heat_index']}）" for t in fresh]
     for src in summary["sources"]:
-        group = [t for t in topics if src["source"] in {p["source"] for p in t["platforms"]}]
+        group = [
+            t for t in topics if src["source"] in {p["source"] for p in t["platforms"]}
+        ]
         lines += ["", f"## {src['source_label']} TOP 10", ""]
         lines += [
             f"{i}. {t['title']}（{t['heat_index']}）"
@@ -199,7 +228,8 @@ def _html(meta: dict, topics: list[dict], summary: dict) -> str:
     rows = []
     for i, t in enumerate(topics[:20], 1):
         badges = "".join(
-            f'<span class="badge">{esc(p["source_label"])} #{p["rank"]}</span>' for p in t["platforms"]
+            f'<span class="badge">{esc(p["source_label"])} #{p["rank"]}</span>'
+            for p in t["platforms"]
         )
         spark = "".join("▁▂▃▄▅▆▇█"[min(7, c)] for c in t["history_7d"][-7:]) or "·"
         arrow = _arrow(t)
@@ -211,17 +241,17 @@ def _html(meta: dict, topics: list[dict], summary: dict) -> str:
         )
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(meta['product'])} {esc(meta['date'])}</title><style>{_CSS}</style></head>
+<title>{esc(meta["product"])} {esc(meta["date"])}</title><style>{_CSS}</style></head>
 <body><div class="wrap">
-<h1>{esc(meta['product'])} · {esc(meta['date'])}</h1>
-<div class="meta">生成于 {esc(meta['generated_at'])} ｜ run_id {esc(meta['run_id'])} ｜ {esc(meta['license'])}</div>
+<h1>{esc(meta["product"])} · {esc(meta["date"])}</h1>
+<div class="meta">生成于 {esc(meta["generated_at"])} ｜ run_id {esc(meta["run_id"])} ｜ {esc(meta["license"])}</div>
 <div class="kpis">
-<div class="kpi"><b>{summary['topics']}</b><span>话题</span></div>
-<div class="kpi"><b>{summary['items']}</b><span>原始条目</span></div>
-<div class="kpi"><b>{summary['cross_platform_topics']}</b><span>跨平台共振</span></div>
+<div class="kpi"><b>{summary["topics"]}</b><span>话题</span></div>
+<div class="kpi"><b>{summary["items"]}</b><span>原始条目</span></div>
+<div class="kpi"><b>{summary["cross_platform_topics"]}</b><span>跨平台共振</span></div>
 </div>
 <h2>综合热度 TOP 20</h2>
 <table><thead><tr><th>#</th><th>话题</th><th>热度</th><th>平台</th><th>变化</th><th>7日</th></tr></thead>
-<tbody>{''.join(rows)}</tbody></table>
-<footer>{esc(meta['disclaimer'])}<br>{esc(meta['vendor'])}</footer>
+<tbody>{"".join(rows)}</tbody></table>
+<footer>{esc(meta["disclaimer"])}<br>{esc(meta["vendor"])}</footer>
 </div></body></html>"""

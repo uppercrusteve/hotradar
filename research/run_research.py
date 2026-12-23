@@ -63,9 +63,9 @@ SYSTEM = (
 def load_cfg() -> dict:
     cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     for i, p in enumerate(cfg["providers"]):
-        p["api_key"] = (
-            os.environ.get("RESEARCH_API_KEY") if i == 0 else ""
-        ) or p.get("api_key", "")
+        p["api_key"] = (os.environ.get("RESEARCH_API_KEY") if i == 0 else "") or p.get(
+            "api_key", ""
+        )
         p["base_url"] = os.environ.get("RESEARCH_BASE_URL") or p["base_url"]
         p["model"] = os.environ.get("RESEARCH_MODEL") or p["model"]
     return cfg
@@ -83,17 +83,33 @@ def chat(cfg: dict, messages: list[dict], max_tokens: int = 2400) -> str:
         for attempt in (1, 2, 3, 4):
             try:
                 args = [
-                    "curl", "-sS", "--compressed", "--max-time",
-                    str(cfg["timeout_seconds"]), "-X", "POST", "--data-binary", "@-",
-                    "-H", f"Authorization: Bearer {p['api_key']}",
-                    "-H", "Content-Type: application/json",
-                    "-A", "Mozilla/5.0", "-w", "\n%{http_code}",
+                    "curl",
+                    "-sS",
+                    "--compressed",
+                    "--max-time",
+                    str(cfg["timeout_seconds"]),
+                    "-X",
+                    "POST",
+                    "--data-binary",
+                    "@-",
+                    "-H",
+                    f"Authorization: Bearer {p['api_key']}",
+                    "-H",
+                    "Content-Type: application/json",
+                    "-A",
+                    "Mozilla/5.0",
+                    "-w",
+                    "\n%{http_code}",
                 ]
                 if sys.platform.startswith("win"):
                     args.append("--ssl-no-revoke")
                 args.append(p["base_url"].rstrip("/") + "/chat/completions")
-                proc = subprocess.run(args, input=payload, capture_output=True,
-                                      timeout=cfg["timeout_seconds"] + 10)
+                proc = subprocess.run(
+                    args,
+                    input=payload,
+                    capture_output=True,
+                    timeout=cfg["timeout_seconds"] + 10,
+                )
                 raw = proc.stdout.decode("utf-8", "replace")
                 raw, _, code_s = raw.rpartition("\n")
                 code = int(code_s or 0)
@@ -138,7 +154,7 @@ def web_search(query: str, limit: int) -> list[dict]:
     out = []
     for block in re.findall(r'<li class="b_algo".*?</li>', page, re.S):
         m = re.search(r'<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', block, re.S)
-        s = re.search(r'<p[^>]*>(.*?)</p>', block, re.S)
+        s = re.search(r"<p[^>]*>(.*?)</p>", block, re.S)
         if not m:
             continue
         title = html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
@@ -156,10 +172,16 @@ def run_role(name: str, spec: dict, cfg: dict) -> dict:
         f"给出 {cfg['max_queries']} 条互不重复的中文搜索词，覆盖现状、案例、风险、数据。"
         "只输出 JSON 数组，每项是字符串。"
     )
-    queries = _first_json_array(chat(cfg, [
-        {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": q_prompt},
-    ], max_tokens=1200))
+    queries = _first_json_array(
+        chat(
+            cfg,
+            [
+                {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": q_prompt},
+            ],
+            max_tokens=1200,
+        )
+    )
     queries = queries or [spec["title"]]
 
     results: list[dict] = []
@@ -169,10 +191,13 @@ def run_role(name: str, spec: dict, cfg: dict) -> dict:
         except Exception:
             continue
 
-    material = "\n".join(
-        f"[{i}] {r['title']} — {r['snippet']} ({r['url']})"
-        for i, r in enumerate(results, 1)
-    ) or "（未检索到材料，可依据常识作答并明确标注）"
+    material = (
+        "\n".join(
+            f"[{i}] {r['title']} — {r['snippet']} ({r['url']})"
+            for i, r in enumerate(results, 1)
+        )
+        or "（未检索到材料，可依据常识作答并明确标注）"
+    )
     synth = (
         f"研究主题：{spec['title']}。关注：{spec['brief']}\n\n"
         f"检索材料：\n{material}\n\n"
@@ -180,10 +205,14 @@ def run_role(name: str, spec: dict, cfg: dict) -> dict:
         "数字或区间、风险与不确定性；关键结论后用 [编号] 标出处。"
         "最后单列“参考来源”列出用到的 URL。不要写客套话。"
     )
-    body = chat(cfg, [
-        {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": synth},
-    ], max_tokens=8000)
+    body = chat(
+        cfg,
+        [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": synth},
+        ],
+        max_tokens=8000,
+    )
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / f"{name}.md"
@@ -192,8 +221,13 @@ def run_role(name: str, spec: dict, cfg: dict) -> dict:
         f"- 检索词：{' / '.join(queries)}\n- 材料数：{len(results)}\n\n{body}\n",
         encoding="utf-8",
     )
-    return {"role": name, "title": spec["title"], "file": str(path),
-            "queries": queries, "sources": len(results)}
+    return {
+        "role": name,
+        "title": spec["title"],
+        "file": str(path),
+        "queries": queries,
+        "sources": len(results),
+    }
 
 
 def main() -> int:
@@ -203,7 +237,11 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = load_cfg()
-    names = list(ROLES) if args.roles == "all" else [r.strip() for r in args.roles.split(",")]
+    names = (
+        list(ROLES)
+        if args.roles == "all"
+        else [r.strip() for r in args.roles.split(",")]
+    )
     names = [n for n in names if n in ROLES]
     if not names:
         print("没有有效角色", file=sys.stderr)

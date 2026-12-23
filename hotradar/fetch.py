@@ -92,11 +92,23 @@ def get_json(url: str, **kwargs) -> dict:
     return data
 
 
-def _post_via_curl(url: str, data: bytes, headers: dict, timeout: int, proxy: str) -> bytes:
+def _post_via_curl(
+    url: str, data: bytes, headers: dict, timeout: int, proxy: str
+) -> bytes:
     bin_path = _curl_bin()
     args = [
-        bin_path, "-sS", "--fail", "--compressed", "--max-time", str(timeout),
-        "-A", UA, "-X", "POST", "--data-binary", "@-",
+        bin_path,
+        "-sS",
+        "--fail",
+        "--compressed",
+        "--max-time",
+        str(timeout),
+        "-A",
+        UA,
+        "-X",
+        "POST",
+        "--data-binary",
+        "@-",
     ]
     if sys.platform.startswith("win"):
         args.append("--ssl-no-revoke")

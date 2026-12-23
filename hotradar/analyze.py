@@ -64,9 +64,7 @@ def build_topics(
                 by_source_max.get(it["source"], 1), it["hot_value"]
             )
 
-    ordered = sorted(
-        items, key=lambda x: (-(x.get("hot_value") or 0), x["rank"])
-    )
+    ordered = sorted(items, key=lambda x: (-(x.get("hot_value") or 0), x["rank"]))
     clusters: list[_Cluster] = []
     for it in ordered:
         key = it["topic_key"]
@@ -84,8 +82,10 @@ def build_topics(
         norm_scores = []
         for source, it in c.platforms.items():
             mx = by_source_max.get(source) or 1
-            norm = (it["hot_value"] / mx) if it.get("hot_value") else max(
-                0.1, (60 - it["rank"]) / 60
+            norm = (
+                (it["hot_value"] / mx)
+                if it.get("hot_value")
+                else max(0.1, (60 - it["rank"]) / 60)
             )
             weight = float(source_weights.get(source, 1.0))
             norm_scores.append((norm, weight))
@@ -140,7 +140,12 @@ def build_topics(
     for it in items:
         s = per_source.setdefault(
             it["source"],
-            {"source": it["source"], "source_label": it["source_label"], "items": 0, "hot_total": 0},
+            {
+                "source": it["source"],
+                "source_label": it["source_label"],
+                "items": 0,
+                "hot_total": 0,
+            },
         )
         s["items"] += 1
         s["hot_total"] += it.get("hot_value") or 0

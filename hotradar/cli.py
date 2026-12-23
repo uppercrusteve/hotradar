@@ -19,7 +19,9 @@ def _sleep_until(cfg, hh: int, mm: int) -> None:
         if target <= now:
             target += timedelta(days=1)
         remaining = (target - now).total_seconds()
-        print(f"[daemon] 下次运行 {target.isoformat()}（{remaining/3600:.1f} 小时后）")
+        print(
+            f"[daemon] 下次运行 {target.isoformat()}（{remaining / 3600:.1f} 小时后）"
+        )
         while remaining > 0:
             time.sleep(min(60, remaining))
             remaining = (target - cfg.now()).total_seconds()
@@ -44,14 +46,24 @@ def cmd_daemon(cfg) -> int:
 def cmd_status(cfg) -> int:
     store = Store(cfg.db_path)
     try:
-        runs = [dict(r) for r in store.conn.execute(
-            "SELECT run_id,date,status,started_at,finished_at FROM runs ORDER BY started_at DESC LIMIT 10"
-        ).fetchall()]
-        counts = dict(store.conn.execute(
-            "SELECT date, COUNT(*) c FROM items GROUP BY date ORDER BY date DESC LIMIT 10"
-        ).fetchall())
-        print(json.dumps({"db": str(cfg.db_path), "recent_runs": runs, "items_by_date": counts},
-                         ensure_ascii=False, indent=2))
+        runs = [
+            dict(r)
+            for r in store.conn.execute(
+                "SELECT run_id,date,status,started_at,finished_at FROM runs ORDER BY started_at DESC LIMIT 10"
+            ).fetchall()
+        ]
+        counts = dict(
+            store.conn.execute(
+                "SELECT date, COUNT(*) c FROM items GROUP BY date ORDER BY date DESC LIMIT 10"
+            ).fetchall()
+        )
+        print(
+            json.dumps(
+                {"db": str(cfg.db_path), "recent_runs": runs, "items_by_date": counts},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
     finally:
         store.close()
     return 0
@@ -62,7 +74,9 @@ def cmd_add_key(cfg, key: str) -> int:
     keys = raw.setdefault("api_keys", [])
     if key not in keys:
         keys.append(key)
-    DEFAULT_CONFIG.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    DEFAULT_CONFIG.write_text(
+        json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print(f"已添加 API key（共 {len(keys)} 个）")
     return 0
 

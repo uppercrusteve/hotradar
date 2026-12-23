@@ -41,7 +41,5 @@
     "license": "商业授权（示例：单客户订阅，禁止转售）",
     "schema_version": "1.0.0"
   },
-  "api_keys": [
-    "demo-secret-key"
-  ]
+  "api_keys": ["demo-secret-key"]
 }

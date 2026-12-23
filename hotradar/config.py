@@ -18,7 +18,12 @@ DEFAULTS = {
     "output_dir": "out",
     "data_dir": "data",
     "fetch": {"timeout_seconds": 20, "retries": 3, "proxy": ""},
-    "api": {"host": "127.0.0.1", "port": 8787, "free_preview": 10, "rate_limit_per_min": 60},
+    "api": {
+        "host": "127.0.0.1",
+        "port": 8787,
+        "free_preview": 10,
+        "rate_limit_per_min": 60,
+    },
     "sources": {},
     "llm": {
         "enabled": False,
@@ -60,12 +65,16 @@ class Config:
         self.sources = raw["sources"]
         self.llm = raw["llm"]
         self.product = raw["product"]
-        self.llm["api_key"] = os.environ.get("HOTRADAR_LLM_KEY") or self.llm.get("api_key") or ""
+        self.llm["api_key"] = (
+            os.environ.get("HOTRADAR_LLM_KEY") or self.llm.get("api_key") or ""
+        )
         self.api_keys = set(raw.get("api_keys") or [])
         env_key = os.environ.get("HOTRADAR_API_KEY")
         if env_key:
             self.api_keys.add(env_key)
-        self.fetch["proxy"] = os.environ.get("HOTRADAR_PROXY") or self.fetch.get("proxy") or ""
+        self.fetch["proxy"] = (
+            os.environ.get("HOTRADAR_PROXY") or self.fetch.get("proxy") or ""
+        )
         self.schedule = raw["schedule"]
         self.timezone = raw["timezone"]
         self.top_n_per_source = int(raw["top_n_per_source"])

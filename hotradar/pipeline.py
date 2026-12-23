@@ -46,7 +46,9 @@ def run_pipeline(cfg, *, date: str | None = None, quiet: bool = False) -> dict:
                 log(f"[ok] {name}: {len(payload)} 条原始记录")
 
         if not results:
-            raise RuntimeError("全部数据源失败: " + json.dumps(errors, ensure_ascii=False))
+            raise RuntimeError(
+                "全部数据源失败: " + json.dumps(errors, ensure_ascii=False)
+            )
 
         fetched_at = cfg.now().isoformat()
         items: list[dict] = []
@@ -85,7 +87,12 @@ def run_pipeline(cfg, *, date: str | None = None, quiet: bool = False) -> dict:
         )
         store.cleanup(cfg.retention_days, date)
         status = "partial" if errors else "ok"
-        store.finish_run(run_id, status, cfg.now().isoformat(), json.dumps(errors, ensure_ascii=False))
+        store.finish_run(
+            run_id,
+            status,
+            cfg.now().isoformat(),
+            json.dumps(errors, ensure_ascii=False),
+        )
         log(f"[done] {out_dir}  topics={len(topics)} status={status}")
         return {
             "status": status,

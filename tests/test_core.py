@@ -80,16 +80,38 @@ class PublishTest(unittest.TestCase):
             enabled_sources=lambda: {"weibo": {}},
         )
         topics = [
-            {**make_item("weibo", f"话题{i}", i, 100 - i), "topic_id": str(i),
-             "platforms": [], "platform_count": 1, "best_rank": i, "total_hot": 100,
-             "heat_index": 50, "rank_delta": None, "hot_delta": None,
-             "is_new": True, "history_7d": []}
+            {
+                **make_item("weibo", f"话题{i}", i, 100 - i),
+                "topic_id": str(i),
+                "platforms": [],
+                "platform_count": 1,
+                "best_rank": i,
+                "total_hot": 100,
+                "heat_index": 50,
+                "rank_delta": None,
+                "hot_delta": None,
+                "is_new": True,
+                "history_7d": [],
+            }
             for i in range(1, 5)
         ]
-        out = write_products(cfg, "2026-12-14", "r1", "t", [], topics, {"topics": 4, "items": 0, "sources": [], "cross_platform_topics": 0})
+        out = write_products(
+            cfg,
+            "2026-12-14",
+            "r1",
+            "t",
+            [],
+            topics,
+            {"topics": 4, "items": 0, "sources": [], "cross_platform_topics": 0},
+        )
         import json
-        self.assertEqual(len(json.loads((out / "preview.json").read_text("utf-8"))["topics"]), 1)
-        self.assertEqual(len(json.loads((out / "dataset.json").read_text("utf-8"))["topics"]), 4)
+
+        self.assertEqual(
+            len(json.loads((out / "preview.json").read_text("utf-8"))["topics"]), 1
+        )
+        self.assertEqual(
+            len(json.loads((out / "dataset.json").read_text("utf-8"))["topics"]), 4
+        )
         self.assertTrue((out / "checksums.sha256").exists())
         self.assertTrue((cfg.output_dir / "latest" / "report.html").exists())
 
